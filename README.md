@@ -1,12 +1,31 @@
 # da-fullres: download DeviantArt deviations at native resolution
 
-**Unofficial.** Not an ArchiveTeam tool, not affiliated with DeviantArt or Wix.
-A standalone, user-facing counterpart to the
-[deviantart-grab](https://github.com/kanuvutiq/deviantart-grab) /
+Not affiliated with DeviantArt or Wix. A standalone, user-facing counterpart
+to the [deviantart-grab](https://github.com/kanuvutiq/deviantart-grab) /
 [deviantart-items](https://github.com/kanuvutiq/deviantart-items) proposed
 ArchiveTeam project — same underlying technique, packaged as a command-line
 tool for downloading specific deviations yourself, rather than running a
 warrior to archive the whole site.
+
+**Why this exists:** DeviantArt's daily download quota effectively ended
+full-resolution downloading years ago, even for backing up your own private
+favourites. The only known workaround for assets without a download token —
+recovering native resolution via the WixMP `/v1/crop/` window technique — was
+proposed as a *theoretical* comment on a GitHub issue, seen by almost no one,
+and never implemented by any actual tool before this project (see the
+companion repos' READMEs for the full context). This tool:
+
+* Gets the **true original file**, byte for byte, whenever the uploader
+  allowed downloading — with **no DeviantArt account at all**. Even before
+  the quota existed, downloading required being logged in; this doesn't.
+* For everything else, reconstructs an image at the **same resolution** as
+  the original. Even a logged-in account only gets a *thumbnail* for content
+  not explicitly marked downloadable — a reconstructed full-resolution image
+  is leagues ahead of that.
+
+This depends on specific CDN behavior that is not documented or guaranteed
+and could be patched at any time — treat it as a narrow, possibly closing
+window, not a permanent capability.
 
 Like gallery-dl and similar tools, but gets the **actual native-resolution
 file**, not a downscaled rendition — see "How it works" below.
