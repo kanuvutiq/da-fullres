@@ -1,0 +1,106 @@
+# da-fullres: download DeviantArt deviations at native resolution
+
+**Unofficial.** Not an ArchiveTeam tool, not affiliated with DeviantArt or Wix.
+A standalone, user-facing counterpart to the
+[deviantart-grab](https://github.com/kanuvutiq/deviantart-grab) /
+[deviantart-items](https://github.com/kanuvutiq/deviantart-items) proposed
+ArchiveTeam project — same underlying technique, packaged as a command-line
+tool for downloading specific deviations yourself, rather than running a
+warrior to archive the whole site.
+
+Like gallery-dl and similar tools, but gets the **actual native-resolution
+file**, not a downscaled rendition — see "How it works" below.
+
+## Install
+
+```
+pip install -r requirements.txt
+python3 da_fullres.py "https://www.deviantart.com/<user>/art/<slug>-<id>"
+```
+
+## Usage
+
+```
+python3 da_fullres.py <url-or-file> [<url-or-file> ...] [options]
+```
+
+Targets can be an artwork URL, a short URL (`deviantart.com/d/<id>`), a
+WixMP preview URL copied straight from a page, a saved page HTML file, or a
+JSON file holding a list of metadata dicts (as printed by `--json`).
+
+Useful options:
+
+| Flag | What |
+|---|---|
+| `--out-dir DIR` | where to save (default `downloads`) |
+| `--method {auto,download,crop}` | which route to use (see "How it works") |
+| `--source {auto,live,archive.org}` | where to get it from (see below) |
+| `--warc FILE.warc.gz` | also save every raw HTTP response, for provenance |
+| `--cookies "..."` | needed for mature/gated content, or if DeviantArt's WAF blocks your network |
+| `--no-verify` | skip the pixel cross-check against the original (faster) |
+| `--json` | print a machine-readable report instead of/alongside the log |
+
+## How it works
+
+Two routes, tried in this order (`--method auto`, the default):
+
+1. **`file.download`** — if the uploader enabled downloading, one request
+   returns the *exact original bytes*. The only route that preserves
+   animation.
+2. **WixMP `/v1/crop/` windows** — otherwise, the page's `image.operations`
+   token authorizes crop windows up to the native size
+   ([gallery-dl#9217, comment 6396571273](https://github.com/mikf/gallery-dl/issues/9217#issuecomment-6396571273)).
+   Requesting window(s) that tile the whole canvas reconstructs an image at
+   the **same resolution** as the original — measured pixel-exact for
+   truecolor PNG sources, visually/numerically close for palette PNG and
+   JPEG (see `dacore.py`'s `download_fullres()` docstring for the fidelity
+   table) — without the quota limits the `file.download` endpoint has.
+
+**Mature/gated content** needs `--cookies` from a logged-in, mature-enabled
+session. Even when a token for gated content IS found anonymously (e.g. via
+an old Wayback capture), it can carry a cryptographic `blur` constraint that
+no client-side trick removes — see `dacore.py`'s `meta_from_wayback()`.
+
+## Pulling from the Wayback Machine (`--source`)
+
+```
+python3 da_fullres.py "<url>" --source archive.org
+```
+
+Built in preparation for ArchiveTeam's own warrior pipeline for this project
+(see the companion repos) actually running: once that happens and its
+captures are indexed into the general Wayback URL index — the normal outcome
+for ArchiveTeam WARC uploads — the exact images this tool fetches live today
+become retrievable from the completed archive instead. That's useful once
+DeviantArt itself is gone, blocks harder, or the live technique stops
+working, and lets this tool keep serving native-resolution images without
+re-scraping a live site that may no longer cooperate.
+
+`--source auto` (default) fetches live and falls back to a Wayback capture
+only if that fails. `--source live` never falls back. `--source archive.org`
+only ever uses Wayback, even if the live site would still work — useful for
+verifying what's actually archived, or once the live route no longer applies.
+
+Today, before that warrior run has happened, the `/v1/crop/` case mostly
+won't find anything — nobody but this technique constructs those URLs, so
+Wayback has no reason to have crawled them yet. What *is* there already,
+opportunistically, is the occasional thumbnail/rendition capture from
+unrelated crawling, which this also picks up (at lower resolution).
+
+## Tests
+
+```
+pip install pillow numpy zstandard
+python3 tests/test_core.py tests/test_extract.py tests/test_archive_source.py
+python3 tests/test_tiling.py   # hits the live WixMP CDN, read-only
+```
+
+The first three are fully offline. `test_archive_source.py` uses synthetic
+Wayback CDX data (a real CDX round-trip is slow, ~15-20s) and checks the
+stitching, the whole-file-preferred-over-crop-windows priority, incomplete-
+capture detection, and the "nothing archived" failure case.
+
+## Other problems
+
+This is an independent tool, not affiliated with ArchiveTeam, DeviantArt, or
+the Internet Archive. Open an issue here.
