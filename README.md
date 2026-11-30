@@ -7,9 +7,10 @@ ArchiveTeam project — same underlying technique, packaged as a command-line
 tool for downloading specific deviations yourself, rather than running a
 warrior to archive the whole site.
 
-**Why this exists:** DeviantArt's daily download quota effectively ended
-full-resolution downloading years ago, even for backing up your own private
-favourites. The only known workaround for assets without a download token —
+**Why this exists:** DeviantArt limited accounts to 10 downloads **per week**
+earlier this year, effectively ending full-resolution downloading even for
+backing up your own private favourites. The only known workaround for assets
+without a download token —
 recovering native resolution via the WixMP `/v1/crop/` window technique — was
 proposed as a *theoretical* comment on a GitHub issue, seen by almost no one,
 and never implemented by any actual tool before this project (see the
