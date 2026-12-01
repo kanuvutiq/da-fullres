@@ -110,7 +110,7 @@ unrelated crawling, which this also picks up (at lower resolution).
 ## Tests
 
 ```
-pip install pillow numpy zstandard
+pip install pillow numpy zstandard warcio
 python3 tests/test_core.py tests/test_extract.py tests/test_archive_source.py
 python3 tests/test_tiling.py   # hits the live WixMP CDN, read-only
 ```
@@ -119,6 +119,18 @@ The first three are fully offline. `test_archive_source.py` uses synthetic
 Wayback CDX data (a real CDX round-trip is slow, ~15-20s) and checks the
 stitching, the whole-file-preferred-over-crop-windows priority, incomplete-
 capture detection, and the "nothing archived" failure case.
+
+## WARC output (`--warc`)
+
+Records are written with [`warcio`](https://github.com/webrecorder/warcio) —
+the library ArchiveTeam's own Python-based warrior pipelines import, not a
+hand-rolled serializer — so digests are `sha1:<base32>` (matching the IIPC
+spec's own examples, Common Crawl and Heritrix), every HTTP fetch gets a
+paired `request` record via `WARC-Concurrent-To` plus `WARC-IP-Address`, and
+`Content-Type` follows the spec (`application/http; msgtype=...` for
+request/response, the real media type only for sidecar `resource` records).
+Cross-checked with `warcio`'s own `check`/`index` CLI, not just this
+project's own reader.
 
 ## Other problems
 

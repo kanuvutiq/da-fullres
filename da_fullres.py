@@ -122,7 +122,8 @@ def main(argv=None):
                          "capture, only Wayback's existing records)")
     args = ap.parse_args(argv)
 
-    warc = WarcWriter(args.warc) if args.warc else None
+    warc = WarcWriter(args.warc, extra_fields={
+                      "http-header-user-agent": dacore.UA}) if args.warc else None
     metas = resolve_targets(args.targets, cookies=args.cookies, source=args.source)
     reports, failures = [], []
     for meta in metas:
