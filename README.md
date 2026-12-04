@@ -1,8 +1,8 @@
 # da-fullres: download DeviantArt deviations at native resolution
 
 Not affiliated with DeviantArt or Wix. A standalone, user-facing counterpart
-to the [deviantart-grab](https://github.com/kanuvutiq/deviantart-grab) /
-[deviantart-items](https://github.com/kanuvutiq/deviantart-items) proposed
+to the [deviantart-grab](https://github.com/snavorious/deviantart-grab) /
+[deviantart-items](https://github.com/snavorious/deviantart-items) proposed
 ArchiveTeam project — same underlying technique, packaged as a command-line
 tool for downloading specific deviations yourself, rather than running a
 warrior to archive the whole site.
